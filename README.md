@@ -2,6 +2,12 @@
 
 # React Native Boilerplate Template
 
+**Create an app** (this is a template, so don't use `npm i`):
+
+```sh
+npx @react-native-community/cli@21.1.2 init MyApp --template react-native-template-rtk-boilerplate --skip-spm
+```
+
 A React Native boilerplate for iOS and Android with TypeScript, so you can start a new app with the groundwork done.
 
 - Redux Toolkit and RTK Query, with a mock API you can swap for your backend
