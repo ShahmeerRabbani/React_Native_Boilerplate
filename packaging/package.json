@@ -1,0 +1,37 @@
+{
+  "name": "react-native-template-rtk-boilerplate",
+  "version": "0.1.0",
+  "description": "React Native boilerplate and template for iOS and Android with TypeScript, Redux Toolkit (RTK Query), React Navigation, authentication, forms and skeleton loaders",
+  "license": "MIT",
+  "keywords": [
+    "react-native",
+    "react-native-template",
+    "react-native-boilerplate",
+    "boilerplate",
+    "template",
+    "starter",
+    "starter-kit",
+    "typescript",
+    "redux-toolkit",
+    "rtk-query",
+    "react-navigation",
+    "authentication",
+    "onboarding",
+    "skeleton-loader",
+    "dark-mode",
+    "ios",
+    "android"
+  ],
+  "files": [
+    "template.config.js",
+    "template/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShahmeerRabbani/React_Native_Boilerplate.git"
+  },
+  "homepage": "https://github.com/ShahmeerRabbani/React_Native_Boilerplate#readme",
+  "bugs": {
+    "url": "https://github.com/ShahmeerRabbani/React_Native_Boilerplate/issues"
+  }
+}
