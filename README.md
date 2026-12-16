@@ -30,7 +30,7 @@ Demo login: `demo@example.com` / `Demo@123`, OTP `123456`.
 
 ## Documentation
 
-- [Documentation](https://github.com/ShahmeerRabbani/React_Native_Boilerplate/tree/main/docs): structure, RTK Query, navigation, components and theming
+- [Documentation website](https://shahmeerrabbani.github.io/React_Native_Boilerplate/): structure, RTK Query, navigation, components and theming
 - [Workflows](WORKFLOWS.md): development, debugging, release and the API contract
 
 ## License
