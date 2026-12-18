@@ -1,0 +1,190 @@
+/* Map the shared homepage palette to Docusaurus and Infima. */
+:root[data-theme] {
+  --ifm-color-primary: var(--cyan);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--cyan), black 9%);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--cyan), black 15%);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--cyan), black 25%);
+  --ifm-color-primary-light: color-mix(in srgb, var(--cyan), white 10%);
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--cyan), white 16%);
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--cyan), white 25%);
+  --ifm-background-color: var(--bg);
+  --ifm-background-surface-color: var(--panel);
+  --ifm-font-color-base: var(--text);
+  --ifm-font-color-secondary: var(--muted);
+  --ifm-heading-color: var(--text);
+  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial,
+    sans-serif;
+  --ifm-font-family-monospace: ui-monospace, 'SFMono-Regular', Consolas,
+    monospace;
+  --ifm-color-emphasis-200: var(--line);
+  --ifm-color-emphasis-300: var(--line);
+  --ifm-color-emphasis-600: var(--muted);
+  --ifm-color-emphasis-700: var(--muted);
+  --ifm-link-color: var(--cyan);
+  --ifm-link-hover-color: var(--accent);
+  --ifm-navbar-height: 4.75rem;
+  --ifm-navbar-background-color: var(--bg);
+  --ifm-navbar-shadow: 0 1px var(--line);
+  --ifm-navbar-link-color: var(--muted);
+  --ifm-navbar-link-hover-color: var(--cyan);
+  --ifm-menu-color: var(--muted);
+  --ifm-menu-color-active: var(--cyan);
+  --ifm-menu-color-background-hover: var(--panel);
+  --ifm-menu-color-background-active: color-mix(
+    in srgb,
+    var(--cyan) 11%,
+    var(--bg)
+  );
+  --ifm-menu-link-sublist-icon-filter: none;
+  --ifm-toc-link-color: var(--muted);
+  --ifm-toc-border-color: var(--line);
+  --ifm-table-border-color: var(--line);
+  --ifm-table-stripe-background: var(--shade);
+  --ifm-code-background: var(--panel);
+  --ifm-hr-background-color: var(--line);
+  --ifm-breadcrumb-color-active: var(--cyan);
+  --ifm-breadcrumb-item-background-active: var(
+    --ifm-menu-color-background-active
+  );
+  --ifm-pagination-nav-border-color: var(--line);
+  --ifm-pagination-nav-color-hover: var(--cyan);
+  --ifm-global-radius: 10px;
+  --docusaurus-highlighted-code-line-bg: var(
+    --ifm-menu-color-background-active
+  );
+  accent-color: var(--cyan);
+}
+:root[data-theme='dark'] {
+  --ifm-menu-link-sublist-icon-filter: invert(85%);
+}
+.navbar {
+  padding-inline: clamp(16px, 3vw, 48px);
+}
+.navbar__brand {
+  gap: 10px;
+  font-size: 20px;
+  letter-spacing: -0.65px;
+}
+.navbar__brand::before {
+  content: '';
+  width: 35px;
+  height: 35px;
+  flex: none;
+  background: var(--cyan);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-25 -23 50 46'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Cellipse rx='23' ry='9'/%3E%3Cellipse rx='23' ry='9' transform='rotate(60)'/%3E%3Cellipse rx='23' ry='9' transform='rotate(-60)'/%3E%3C/g%3E%3Ccircle r='4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.navbar__title {
+  color: var(--text);
+}
+.navbar-sidebar,
+.navbar-sidebar__brand,
+.theme-doc-sidebar-container {
+  background: var(--bg);
+}
+.menu {
+  padding: 18px 12px;
+}
+.menu__link {
+  border-radius: 8px;
+  padding-block: 10px;
+  line-height: 1.35;
+}
+.menu__list-item-collapsible--active .menu__link--active {
+  background: transparent;
+}
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--cyan);
+}
+.markdown h1 {
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+}
+.markdown h2,
+.markdown h3 {
+  letter-spacing: -0.035em;
+}
+.markdown :is(p, li, td) {
+  line-height: 1.75;
+}
+.markdown th {
+  background: var(--panel);
+}
+.markdown :not(pre) > code,
+.markdown li > code {
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.theme-code-block {
+  --prism-background-color: var(--shade) !important;
+  --prism-color: var(--text) !important;
+  background: var(--shade);
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.theme-code-block [class*='codeBlockTitle'] {
+  background: var(--panel);
+  color: var(--cyan);
+  border-color: var(--line);
+}
+.theme-code-block .token:is(.string, .function, .attr-value) {
+  color: var(--accent) !important;
+}
+.theme-code-block .token:is(.comment, .punctuation) {
+  color: var(--muted) !important;
+}
+.theme-code-block .token.keyword {
+  color: var(--cyan) !important;
+}
+.alert:is(.alert--success, .alert--secondary, .alert--info) {
+  --ifm-alert-background-color: var(--panel);
+  --ifm-alert-border-color: var(--cyan);
+  --ifm-alert-foreground-color: var(--text);
+  color: var(--text);
+  background: var(--panel);
+  border-left-color: var(--cyan);
+  box-shadow: none;
+}
+.alert:is(.alert--success, .alert--secondary, .alert--info)
+  [class*='admonitionHeading'] {
+  color: var(--cyan);
+}
+.pagination-nav__link {
+  background: var(--shade);
+  border-radius: 12px;
+}
+.pagination-nav__sublabel {
+  color: var(--muted);
+}
+@media (max-width: 996px) {
+  :root[data-theme] {
+    --ifm-navbar-height: 4.125rem;
+  }
+  .navbar__brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .navbar__brand::before {
+    width: 28px;
+    height: 28px;
+  }
+  .navbar__title {
+    max-width: 62vw;
+  }
+}
+.theme-code-block pre {
+  background: var(--shade) !important;
+  color: var(--text) !important;
+}
+@media (max-width: 996px) {
+  .navbar-sidebar .navbar__title {
+    font-size: 0;
+  }
+  .navbar-sidebar .navbar__title::after {
+    content: 'RN Boilerplate';
+    font-size: 16px;
+  }
+}
