@@ -30,7 +30,7 @@ Use `react-native-fast-image` 10.11.0 as requested. This major targets React 19 
 
 ## Keep secure session lifecycle separate from server cache
 
-Use Keychain service names per API mode, an in-memory access token, an RTK Query refresh mutex, and generation checks around credential updates and protected requests. Use the same refresh path in mock and live modes. Reset challenges are isolated from the authenticated session flow. AsyncStorage holds onboarding and appearance only, and the mock server keeps editable account data in memory.
+Use Keychain service names per API mode, an in-memory access token, an RTK Query refresh mutex, and generation checks around credential updates and protected requests. Use the same refresh path in mock and live modes. Reset challenges are isolated from the authenticated session flow. AsyncStorage holds onboarding, appearance and language only, and the mock server keeps editable account data in memory.
 
 ## Resolved app dependencies
 
@@ -50,3 +50,19 @@ Metro uses `@babel/plugin-transform-export-namespace-from` 7.29.17 before the Wo
 ## Bundle original artwork
 
 The built-in ImageGen tool created three wide editorial images for onboarding, cards, and demo avatars. The shared prompt used tactile architectural still lifes on navy backgrounds, with centered cobalt forms and no type, logos, or interfaces. The individual prompts used a cobalt and sandstone portal, a glass spiral over pale terraces, and a paper orbit with an ivory sphere. The optimized JPEG files are [discover.jpg](src/assets/images/discover.jpg), [terraces.jpg](src/assets/images/terraces.jpg), and [orbit.jpg](src/assets/images/orbit.jpg).
+
+## Local UI and photo selection
+
+Keep one dictionary per language under `src/translations/`. Derive the TypeScript key union from `en.js` so existing English lookup keys keep working when display copy changes. Keep server text unchanged unless it matches a bundled onboarding message. Use react-native-toast-message with a single safe-area-aware host and named helpers. Toast notices replace the current notice and expire after 3.5 seconds.
+
+Use the system gallery picker and request camera access on demand. The iOS build includes Camera, PhotoLibrary, Microphone and SpeechRecognition handlers. Voice input checks microphone access first. The system image picker skips broad library permission. Android legacy storage prompts are limited to API 28 and earlier for shared media writes. Local photo URIs belong to the mock session. Live profiles need an upload endpoint and a durable avatar identifier before enabling photo selection.
+
+## Notification lifecycle
+
+Keep local notifications available without Firebase credentials. Native autolinking and the JavaScript service share platform flags. Pin React Native Firebase app and messaging at 24.1.0 for the Node 22 starter and Notifee at 9.1.8. Background handlers register once at entry. Session listeners run inside the protected navigator when preferences allow delivery. Route taps through an allowlist. Leave account-specific backend actions to the app that owns the API.
+
+Firebase's web Firestore dependency requests an older gRPC client. Scope the npm override for `@grpc/grpc-js` 1.14.7 to `@firebase/firestore` to address the high audit findings while keeping Node 22 compatibility. Review this override on Firebase upgrades. The starter uses native messaging and does not initialize Firestore.
+
+## Android release size
+
+Release builds use R8 with resource shrinking and produce one APK per CPU type listed in `reactNativeArchitectures`. Bundle builds skip ABI splits because Google Play splits them. The root Gradle file raises every library to the project compileSdk, since `react-native-image-picker` pins 35 while its `fbjni` dependency needs 36 or later.

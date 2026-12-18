@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -26,21 +27,25 @@ export const pageStyles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   fill: { flex: 1 },
+  grow: { flexGrow: 1 },
 });
 
 export function ScreenWrapper({
   children,
   scroll = true,
+  fillContent = false,
   keyboard = false,
   tab = false,
   refreshControl,
 }: {
   children: ReactNode;
   scroll?: boolean;
+  fillContent?: boolean;
   keyboard?: boolean;
   tab?: boolean;
   refreshControl?: ScrollViewProps['refreshControl'];
 }) {
+  const { direction } = useLanguage();
   const { colors } = useTheme();
   const edges: Edge[] = tab
     ? ['top', 'left', 'right']
@@ -48,7 +53,7 @@ export function ScreenWrapper({
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={pageStyles.content}
+      contentContainerStyle={[pageStyles.content, fillContent && pageStyles.grow]}
       refreshControl={refreshControl}
     >
       <OfflineBanner />
@@ -60,7 +65,10 @@ export function ScreenWrapper({
   return (
     <SafeAreaView
       edges={edges}
-      style={[pageStyles.fill, { backgroundColor: colors.background }]}
+      style={[
+        pageStyles.fill,
+        { direction, backgroundColor: colors.background },
+      ]}
     >
       {keyboard ? (
         <KeyboardAvoidingView

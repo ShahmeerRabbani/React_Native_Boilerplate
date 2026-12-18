@@ -65,10 +65,12 @@ export function SwitchRow({
 }
 
 export function Options<T extends string>({
+  format = (item: T) => item,
   values,
   selected,
   onChange,
 }: {
+  format?: (item: T) => string;
   values: readonly T[];
   selected: T;
   onChange: (item: T) => void;
@@ -90,7 +92,7 @@ export function Options<T extends string>({
             ]}
           >
             <AppText variant="label" tone={active ? 'onPrimary' : 'text'}>
-              {value}
+              {format(value)}
             </AppText>
           </Pressable>
         );

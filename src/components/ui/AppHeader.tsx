@@ -1,3 +1,5 @@
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import { useLanguage } from '../../i18n';
 import { Pressable, StyleSheet, View } from 'react-native';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Layers3 from 'lucide-react-native/icons/layers-3';
@@ -13,17 +15,19 @@ export function AppHeader({
   subtitle?: string;
   onBack?: () => void;
 }) {
+  const { t, direction } = useLanguage();
+  const DirectionIcon = direction === 'rtl' ? ArrowRight : ArrowLeft;
   const { colors } = useTheme();
   return (
     <View style={styles.header}>
       {onBack ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('Go back')}
           onPress={onBack}
           style={[styles.mark, { backgroundColor: colors.surfaceAlt }]}
         >
-          <ArrowLeft size={22} color={colors.primary} />
+          <DirectionIcon size={22} color={colors.primary} />
         </Pressable>
       ) : (
         <View style={[styles.mark, { backgroundColor: colors.surfaceAlt }]}>

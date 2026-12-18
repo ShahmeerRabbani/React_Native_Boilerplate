@@ -1,3 +1,6 @@
+import { useAppSelector } from './redux/hooks';
+import { clearNotificationsOnLogout } from './services/NotificationService';
+import { ToastHost } from './components/ui/ToastHost';
 import { useEffect } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -9,6 +12,13 @@ import { connectMobileListeners, store } from './redux/store';
 import { useTheme } from './theme/theme';
 
 function AppContent() {
+  const phase = useAppSelector(state => state.auth.phase);
+  useEffect(() => {
+    if (phase === 'unauthenticated')
+      clearNotificationsOnLogout().catch(() => {
+        if (__DEV__) console.warn('Notification cleanup failed');
+      });
+  }, [phase]);
   const { isDark } = useTheme();
   useEffect(() => connectMobileListeners(store.dispatch), []);
   return (
@@ -17,6 +27,7 @@ function AppContent() {
       <AuthInitializer>
         <RootNavigator />
       </AuthInitializer>
+      <ToastHost />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { StyleSheet, View } from 'react-native';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import Inbox from 'lucide-react-native/icons/inbox';
@@ -50,14 +51,15 @@ export function ErrorState({
   error: unknown;
   retry?: () => void;
 }) {
+  const { t } = useLanguage();
   const { colors } = useTheme();
   return (
     <AppCard>
       <CircleAlert color={colors.danger} size={23} />
-      <AppText variant="section">Couldn’t load this</AppText>
+      <AppText variant="section">{t('Couldn’t load this')}</AppText>
       <InlineFeedback message={errorMessage(error)} />
       {retry && (
-        <AppButton title="Try again" variant="outline" onPress={retry} />
+        <AppButton title={t('Try again')} variant="outline" onPress={retry} />
       )}
     </AppCard>
   );
@@ -65,6 +67,7 @@ export function ErrorState({
 
 export function OfflineBanner() {
   const online = useAppSelector(state => state.app.online);
+  const { t } = useLanguage();
   const { colors } = useTheme();
   if (online) return null;
   return (
@@ -74,7 +77,7 @@ export function OfflineBanner() {
     >
       <WifiOff size={16} color={colors.primary} />
       <AppText variant="caption" tone="primary">
-        You’re offline. Saved content may still be visible.
+        {t('You’re offline. Saved content may still be visible.')}
       </AppText>
     </View>
   );

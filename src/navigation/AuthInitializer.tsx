@@ -1,3 +1,4 @@
+import { LanguageProvider, type Language } from '../i18n';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScreenWrapper } from '../components/layout/ScreenWrapper';
 import { AppHeader } from '../components/ui/AppHeader';
@@ -9,6 +10,7 @@ import { authApi } from '../services/authApi';
 import { readPreferences } from '../storage/preferences';
 
 export function AuthInitializer({ children }: { children: ReactNode }) {
+  const [initial, setInitial] = useState<Language>('en');
   const dispatch = useAppDispatch();
   const phase = useAppSelector(state => state.auth.phase);
   const [restore] = authApi.useRestoreMutation();
@@ -17,6 +19,7 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
     setError(undefined);
     try {
       const prefs = await readPreferences();
+      setInitial(prefs.language);
       dispatch(setAppearance(prefs.appearance));
       // In dev, always replay onboarding on reload so it stays easy to
       // check; __DEV__ is false in release builds, where this is skipped.
@@ -29,17 +32,22 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
   useEffect(() => {
     bootstrap();
   }, [bootstrap]);
-  if (phase !== 'initializing') return children;
   return (
-    <ScreenWrapper>
-      {error ? (
-        <>
-          <AppHeader title="NativeTemplate" />
-          <ErrorState error={error} retry={bootstrap} />
-        </>
+    <LanguageProvider key={initial} initial={initial}>
+      {phase !== 'initializing' ? (
+        children
       ) : (
-        <ScreenSkeleton kind="home" />
+        <ScreenWrapper>
+          {error ? (
+            <>
+              <AppHeader title="NativeTemplate" />
+              <ErrorState error={error} retry={bootstrap} />
+            </>
+          ) : (
+            <ScreenSkeleton kind="home" />
+          )}
+        </ScreenWrapper>
       )}
-    </ScreenWrapper>
+    </LanguageProvider>
   );
 }

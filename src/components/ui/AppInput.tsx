@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useState, type ComponentProps, type ComponentType } from 'react';
 import {
   Pressable,
@@ -35,6 +36,7 @@ export function AppInput({
   placeholder,
   ...props
 }: AppInputProps) {
+  const { t, direction } = useLanguage();
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -81,7 +83,10 @@ export function AppInput({
           }}
           style={[
             styles.input,
-            { color: editable ? colors.text : colors.muted },
+            styles[direction],
+            {
+              color: editable ? colors.text : colors.muted,
+            },
             !!Icon && styles.inputWithIcon,
             style,
           ]}
@@ -89,7 +94,9 @@ export function AppInput({
         {password && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+            accessibilityLabel={
+              visible ? t('Hide password') : t('Show password')
+            }
             hitSlop={8}
             onPress={() => setVisible(!visible)}
             style={({ pressed }) => [
@@ -119,6 +126,8 @@ export function AppInput({
   );
 }
 const styles = StyleSheet.create({
+  rtl: { textAlign: 'right' },
+  ltr: { textAlign: 'left' },
   field: { gap: spacing.xs },
   inputRow: {
     borderRadius: radius.round,
@@ -129,7 +138,7 @@ const styles = StyleSheet.create({
   inputRowThick: { borderWidth: 1.5 },
   inputRowDisabled: { opacity: 0.6 },
   leadingIcon: {
-    paddingLeft: spacing.md,
+    paddingStart: spacing.md,
   },
   input: {
     flex: 1,
@@ -138,7 +147,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   inputWithIcon: {
-    paddingLeft: spacing.sm,
+    paddingStart: spacing.sm,
   },
   visibility: {
     minWidth: 48,

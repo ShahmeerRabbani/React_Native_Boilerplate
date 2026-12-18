@@ -237,7 +237,7 @@ export async function handleMockRequest(
   }
   const preferences: Preferences = preferencesByAccount.get(active.email) ?? {
     appearance: 'system',
-    notifications: true,
+    notifications: false,
   };
   if (key === 'GET /settings') return ok(preferences);
   if (key === 'PATCH /settings') {

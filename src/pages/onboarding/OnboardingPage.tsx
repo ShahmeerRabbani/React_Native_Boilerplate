@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -15,6 +16,7 @@ import { saveOnboarding } from '../../storage/preferences';
 import { radius, spacing, useTheme } from '../../theme/theme';
 
 export function OnboardingPage() {
+  const { t, localize, direction: layoutDirection } = useLanguage();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
@@ -35,7 +37,15 @@ export function OnboardingPage() {
     .runOnJS(true)
     .onEnd(event => {
       if (Math.abs(event.translationX) >= 40)
-        move(event.translationX < 0 ? 1 : -1);
+        move(
+          (
+            layoutDirection === 'rtl'
+              ? event.translationX > 0
+              : event.translationX < 0
+          )
+            ? 1
+            : -1,
+        );
     });
 
   async function finish() {
@@ -46,7 +56,7 @@ export function OnboardingPage() {
       await saveOnboarding();
       dispatch(setOnboarded(true));
     } catch {
-      setError('Could not save onboarding. Please try again.');
+      setError(t('Could not save onboarding. Please try again.'));
       setSaving(false);
     }
   }
@@ -57,7 +67,7 @@ export function OnboardingPage() {
         <View style={styles.top}>
           <AppText variant="label">NativeTemplate</AppText>
           <AppButton
-            title="Skip"
+            title={t('Skip')}
             variant="quiet"
             onPress={finish}
             disabled={saving}
@@ -65,7 +75,7 @@ export function OnboardingPage() {
         </View>
         <GestureDetector gesture={swipe}>
           <Animated.View
-            key={page.title}
+            key={localize(page.title)}
             collapsable={false}
             entering={reducedMotion ? undefined : FadeIn.duration(240)}
             style={styles.content}
@@ -76,10 +86,10 @@ export function OnboardingPage() {
               accessibilityRole="header"
               style={styles.center}
             >
-              {page.title}
+              {localize(page.title)}
             </AppText>
             <AppText tone="muted" style={styles.center}>
-              {page.detail}
+              {localize(page.detail)}
             </AppText>
           </Animated.View>
         </GestureDetector>
@@ -87,7 +97,9 @@ export function OnboardingPage() {
           <View
             style={styles.indicators}
             accessible
-            accessibilityLabel={'Page ' + (step + 1) + ' of ' + pages.length}
+            accessibilityLabel={t('Page {current} of {total}')
+              .replace('{current}', String(step + 1))
+              .replace('{total}', String(pages.length))}
           >
             {pages.map((item, index) => (
               <View
@@ -105,13 +117,13 @@ export function OnboardingPage() {
           </View>
           <InlineFeedback message={error} />
           <AppButton
-            title={last ? 'Get started' : 'Next'}
+            title={last ? t('Get started') : t('Next')}
             onPress={last ? finish : () => move(1)}
             loading={saving}
           />
           {!!step && (
             <AppButton
-              title="Back"
+              title={t('Back')}
               variant="quiet"
               onPress={() => move(-1)}
               disabled={saving}

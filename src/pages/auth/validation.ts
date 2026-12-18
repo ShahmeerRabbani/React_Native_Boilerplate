@@ -1,3 +1,4 @@
+import { apiConfig } from '../../config/api';
 import { z } from 'zod';
 
 const email = z
@@ -51,7 +52,10 @@ export const profileSchema = z.object({
   avatar: z
     .string()
     .refine(
-      value => value === '' || /^[0-2]$/.test(value),
+      value =>
+        value === '' ||
+        /^[0-2]$/.test(value) ||
+        (apiConfig.mode === 'mock' && /^(file|content):\/\/.+/.test(value)),
       'Choose a demo avatar.',
     ),
 });

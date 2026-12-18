@@ -1,6 +1,9 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+if (new groovy.json.JsonSlurper().parse(rootProject.file("../notifications.json")).android) {
+    apply plugin: "com.google.gms.google-services"
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -57,7 +60,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -85,10 +88,20 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    // One APK per CPU type. Bundles (.aab) are split by Google Play instead.
+    splits {
+        abi {
+            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
+            reset()
+            include(*(findProperty("reactNativeArchitectures") ?: "arm64-v8a").split(","))
+            universalApk false
+        }
+    }
     buildTypes {
         release {
             // Configure release signing with credentials supplied outside the project.
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }

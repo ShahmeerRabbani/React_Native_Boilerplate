@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { ScreenWrapper } from '../../components/layout/ScreenWrapper';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppText } from '../../components/ui/AppText';
@@ -12,6 +13,7 @@ export function LegalPage({
   route: { params: { type: LegalType } };
   navigation: { goBack: () => void };
 }) {
+  const { t } = useLanguage();
   const type = route.params.type;
   const { data } = contentApi.useLegalQuery(type);
   const document = data ?? legal[type];
@@ -19,7 +21,7 @@ export function LegalPage({
     <ScreenWrapper>
       <AppHeader
         title={document.title}
-        subtitle="Sample legal content"
+        subtitle={t('Sample legal content')}
         onBack={navigation.goBack}
       />
       {document.paragraphs.map(paragraph => (

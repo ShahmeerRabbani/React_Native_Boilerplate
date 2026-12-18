@@ -62,3 +62,13 @@ jest.mock('react-native-keychain', () => {
 global.requestAnimationFrame = callback =>
   setTimeout(() => callback(Date.now()), 0);
 global.cancelAnimationFrame = clearTimeout;
+jest.mock('react-native-permissions', () =>
+  require('react-native-permissions/mock'),
+);
+jest.mock('react-native-image-picker', () => ({
+  launchCamera: jest.fn(),
+  launchImageLibrary: jest.fn(),
+}));
+jest.mock('@notifee/react-native', () =>
+  require('@notifee/react-native/jest-mock'),
+);

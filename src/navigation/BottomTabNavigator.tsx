@@ -1,3 +1,5 @@
+import { useNotifications } from '../hooks/useNotifications';
+import { useLanguage, type Message } from '../i18n';
 import { Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -21,7 +23,7 @@ function renderIcon(Icon: LucideIcon) {
     <Icon size={size} color={color} />
   );
 }
-const tabs: Record<keyof TabParams, { label: string; icon: LucideIcon }> = {
+const tabs: Record<keyof TabParams, { label: Message; icon: LucideIcon }> = {
   Home: { label: 'Home', icon: House },
   Explore: { label: 'Search', icon: Search },
   Activity: { label: 'Order', icon: ShoppingCart },
@@ -32,6 +34,8 @@ export function BottomTabNavigator({
   navigation: stack,
 }: NativeStackScreenProps<ProtectedParams, 'Tabs'>) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
+  useNotifications(stack);
   const openItem = (id: string) => stack.navigate('ItemDetail', { id });
   return (
     <Tabs.Navigator
@@ -59,7 +63,7 @@ export function BottomTabNavigator({
               android: { elevation: 10 },
             }),
           },
-          tabBarLabel: tabs[route.name].label,
+          tabBarLabel: t(tabs[route.name].label),
           tabBarIcon: renderIcon(tabs[route.name].icon),
         };
       }}

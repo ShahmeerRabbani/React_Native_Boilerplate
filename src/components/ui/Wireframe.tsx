@@ -1,3 +1,5 @@
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { useLanguage } from '../../i18n';
 import {
   Pressable,
   StyleSheet,
@@ -66,7 +68,7 @@ export function SearchBar({
   onChangeText,
   onSubmit,
   onBack,
-  placeholder = 'Search...',
+  placeholder,
 }: {
   value: string;
   onChangeText: (text: string) => void;
@@ -74,27 +76,29 @@ export function SearchBar({
   onBack?: () => void;
   placeholder?: string;
 }) {
+  const { t, direction } = useLanguage();
+  const DirectionIcon = direction === 'rtl' ? ChevronRight : ChevronLeft;
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
       {onBack && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('Go back')}
           onPress={onBack}
           style={[styles.square, { backgroundColor: colors.surface }]}
         >
-          <ChevronLeft size={20} color={colors.text} />
+          <DirectionIcon size={20} color={colors.text} />
         </Pressable>
       )}
       <View style={[styles.search, { backgroundColor: colors.surface }]}>
         <Search size={18} color={colors.muted} />
         <TextInput
-          accessibilityLabel="Search"
+          accessibilityLabel={t('Search')}
           value={value}
           onChangeText={onChangeText}
           onSubmitEditing={() => onSubmit(value.trim())}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('Search') + '...'}
           placeholderTextColor={colors.muted}
           returnKeyType="search"
           autoCapitalize="none"
@@ -103,7 +107,7 @@ export function SearchBar({
         {!!value && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Clear search"
+            accessibilityLabel={t('Clear search')}
             hitSlop={10}
             onPress={() => onChangeText('')}
           >
@@ -157,11 +161,12 @@ export function Card({
   onPress: () => void;
   width?: DimensionValue;
 }) {
+  const { t } = useLanguage();
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Open item"
+      accessibilityLabel={t('Open item')}
       onPress={onPress}
       style={[styles.card, { width, backgroundColor: colors.surface }]}
     >
@@ -177,11 +182,12 @@ export function Card({
 }
 
 export function Row({ onPress }: { onPress: () => void }) {
+  const { t } = useLanguage();
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Open item"
+      accessibilityLabel={t('Open item')}
       onPress={onPress}
       style={[styles.item, { backgroundColor: colors.surface }]}
     >

@@ -47,7 +47,11 @@ const files = [
   'src',
   'public',
   'scripts/security-scan.cjs',
+  'scripts/setup-firebase.cjs',
   'index.js',
+  'notifications.json',
+  'firebase.json',
+  'react-native.config.js',
   'app.json',
   'babel.config.js',
   'metro.config.js',
@@ -86,6 +90,8 @@ try {
       filter(path) {
         const stat = lstatSync(path);
         const name = basename(path);
+        if (['GoogleService-Info.plist', 'google-services.json'].includes(name))
+          return false;
         if (stat.isSymbolicLink()) {
           throw new Error(`Unexpected link in ${file}`);
         }
@@ -107,8 +113,14 @@ try {
     cpSync(join(root, name), join(staging, name));
   }
 
+  // Generated apps always start without project-specific push configuration.
+  writeFileSync(
+    join(template, 'notifications.json'),
+    JSON.stringify({ android: false, ios: false }, null, 2) + '\n',
+  );
   const app = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   delete app.scripts['template:pack'];
+  delete app.scripts.web;
   writeFileSync(
     join(template, 'package.json'),
     `${JSON.stringify(app, null, 2)}\n`,

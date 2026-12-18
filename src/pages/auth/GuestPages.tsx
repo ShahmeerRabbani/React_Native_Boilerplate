@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +25,7 @@ import { demoEmail, demoPassword } from '../../data/mocks/mockDatabase';
 import type { GuestParams } from '../../navigation/types';
 import { useAppSelector } from '../../redux/hooks';
 import { authApi } from '../../services/authApi';
+import { showError, showSuccess } from '../../services/toast';
 import { radius, spacing, useTheme } from '../../theme/theme';
 import { errorMessage } from '../../api/baseQuery';
 import {
@@ -40,11 +42,7 @@ function AuthBrand({ title, subtitle }: { title: string; subtitle: string }) {
       <View style={[styles.mark, { backgroundColor: colors.surfaceAlt }]}>
         <Layers3 size={26} color={colors.primary} />
       </View>
-      <AppText
-        variant="title"
-        accessibilityRole="header"
-        style={styles.center}
-      >
+      <AppText variant="title" accessibilityRole="header" style={styles.center}>
         {title}
       </AppText>
       <AppText tone="muted" style={styles.center}>
@@ -56,16 +54,18 @@ function AuthBrand({ title, subtitle }: { title: string; subtitle: string }) {
 
 const methods = ['Email', 'Phone'] as const;
 function AuthMethodToggle() {
+  const { t } = useLanguage();
   const [method, setMethod] = useState<(typeof methods)[number]>('Email');
   return (
     <View style={styles.methodRow}>
       <Options
+        format={t}
         values={methods}
         selected={method}
         onChange={value => {
           if (value === 'Phone') {
             Alert.alert(
-              'Phone sign-in',
+              t('Phone sign-in'),
               'Not wired up in this boilerplate yet. Connect a provider in src/services/authApi.ts.',
             );
             return;
@@ -93,6 +93,7 @@ function Divider({ label }: { label: string }) {
 export function LoginPage({
   navigation,
 }: NativeStackScreenProps<GuestParams, 'Login'>) {
+  const { t, localize } = useLanguage();
   const [login, result] = authApi.useLoginMutation();
   const [remember, setRemember] = useState(true);
   const { control, handleSubmit, setValue, formState } = useForm({
@@ -103,13 +104,16 @@ export function LoginPage({
   const submit = handleSubmit(async fields => {
     try {
       await login(fields).unwrap();
-    } catch {}
+      showSuccess(t('Signed in successfully.'), t('Welcome'));
+    } catch (error) {
+      showError(localize(errorMessage(error)), t('Sign in failed'));
+    }
   });
   return (
     <ScreenWrapper keyboard>
       <AuthBrand
-        title="Welcome back"
-        subtitle="Sign in to continue to your workspace."
+        title={t('Welcome back')}
+        subtitle={t('Sign in to continue to your workspace.')}
       />
       <AuthMethodToggle />
       <InlineFeedback
@@ -118,7 +122,7 @@ export function LoginPage({
       <FormField
         name="email"
         control={control}
-        label="Email"
+        label={t('Email')}
         icon={Mail}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -127,44 +131,48 @@ export function LoginPage({
       <FormField
         name="password"
         control={control}
-        label="Password"
+        label={t('Password')}
         icon={Lock}
         password
         autoComplete="current-password"
       />
       <View style={styles.inlineRow}>
-        <Checkbox label="Remember me" value={remember} onChange={setRemember} />
+        <Checkbox
+          label={t('Remember me')}
+          value={remember}
+          onChange={setRemember}
+        />
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.navigate('ForgotPassword')}
         >
           <AppText variant="label" tone="primary">
-            Forgot password?
+            {t('Forgot password?')}
           </AppText>
         </Pressable>
       </View>
       <AppButton
-        title="Sign in"
+        title={t('Sign in')}
         onPress={submit}
         loading={formState.isSubmitting || result.isLoading}
       />
       <View style={styles.inlineCenter}>
-        <AppText tone="muted">Are you new? </AppText>
+        <AppText tone="muted">{t('Are you new?')} </AppText>
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.navigate('Signup')}
         >
           <AppText variant="label" tone="primary">
-            Register
+            {t('Register')}
           </AppText>
         </Pressable>
       </View>
       {apiConfig.mode === 'mock' && (
         <AppCard>
-          <AppText variant="label">Demo account</AppText>
+          <AppText variant="label">{t('Demo account')}</AppText>
           <AppText tone="muted">{demoEmail}</AppText>
           <AppButton
-            title="Fill demo credentials"
+            title={t('Fill demo credentials')}
             variant="quiet"
             onPress={() => {
               setValue('email', demoEmail);
@@ -173,7 +181,7 @@ export function LoginPage({
           />
         </AppCard>
       )}
-      <Divider label="or continue with" />
+      <Divider label={t('or continue with')} />
       <SocialRow />
     </ScreenWrapper>
   );
@@ -182,6 +190,7 @@ export function LoginPage({
 export function SignupPage({
   navigation,
 }: NativeStackScreenProps<GuestParams, 'Signup'>) {
+  const { t } = useLanguage();
   const [register, result] = authApi.useRegisterMutation();
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(signupSchema),
@@ -200,13 +209,13 @@ export function SignupPage({
   });
   return (
     <ScreenWrapper keyboard>
-      <AppHeader title="Create an account" onBack={navigation.goBack} />
+      <AppHeader title={t('Create an account')} onBack={navigation.goBack} />
       <AuthMethodToggle />
       {result.error && <InlineFeedback message={errorMessage(result.error)} />}
       <FormField
         name="email"
         control={control}
-        label="Email"
+        label={t('Email')}
         icon={Mail}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -215,14 +224,14 @@ export function SignupPage({
       <FormField
         name="name"
         control={control}
-        label="Name"
+        label={t('Name')}
         icon={User}
         autoComplete="name"
       />
       <FormField
         name="password"
         control={control}
-        label="Password"
+        label={t('Password')}
         icon={Lock}
         password
         hint="Use at least 8 characters."
@@ -231,7 +240,7 @@ export function SignupPage({
       <FormField
         name="confirmation"
         control={control}
-        label="Confirm password"
+        label={t('Confirm password')}
         icon={Lock}
         password
         autoComplete="new-password"
@@ -242,7 +251,7 @@ export function SignupPage({
         render={({ field, fieldState }) => (
           <>
             <Checkbox
-              label="I accept the Terms & Conditions and Privacy Policy"
+              label={t('I accept the Terms & Conditions and Privacy Policy')}
               value={field.value}
               onChange={field.onChange}
             />
@@ -252,26 +261,26 @@ export function SignupPage({
       />
       <View style={pageStyles.row}>
         <AppButton
-          title="Terms & Conditions"
+          title={t('Terms & Conditions')}
           variant="quiet"
           onPress={() => navigation.navigate('Legal', { type: 'terms' })}
         />
         <AppButton
-          title="Privacy Policy"
+          title={t('Privacy Policy')}
           variant="quiet"
           onPress={() => navigation.navigate('Legal', { type: 'privacy' })}
         />
       </View>
       <AppButton
-        title="Create account"
+        title={t('Create account')}
         onPress={submit}
         loading={formState.isSubmitting || result.isLoading}
       />
       <View style={styles.inlineCenter}>
-        <AppText tone="muted">Already have an account? </AppText>
+        <AppText tone="muted">{t('Already have an account?')} </AppText>
         <Pressable accessibilityRole="button" onPress={navigation.goBack}>
           <AppText variant="label" tone="primary">
-            Sign in
+            {t('Sign in')}
           </AppText>
         </Pressable>
       </View>
@@ -282,6 +291,7 @@ export function SignupPage({
 export function ForgotPasswordPage({
   navigation,
 }: NativeStackScreenProps<GuestParams, 'ForgotPassword'>) {
+  const { t } = useLanguage();
   const [request, result] = authApi.useForgotPasswordMutation();
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(forgotSchema),
@@ -296,14 +306,14 @@ export function ForgotPasswordPage({
   return (
     <ScreenWrapper keyboard>
       <AppHeader
-        title="Forgot password?"
-        subtitle="Enter the email address you use to sign in."
+        title={t('Forgot password?')}
+        subtitle={t('Enter the email address you use to sign in.')}
         onBack={navigation.goBack}
       />
       <FormField
         name="email"
         control={control}
-        label="Email"
+        label={t('Email')}
         icon={Mail}
         autoComplete="email"
         keyboardType="email-address"
@@ -311,7 +321,7 @@ export function ForgotPasswordPage({
       />
       {result.error && <InlineFeedback message={errorMessage(result.error)} />}
       <AppButton
-        title="Request reset code"
+        title={t('Request reset code')}
         onPress={submit}
         loading={formState.isSubmitting || result.isLoading}
       />
@@ -323,6 +333,7 @@ export function ResetPasswordPage({
   navigation,
   route,
 }: NativeStackScreenProps<GuestParams, 'ResetPassword'>) {
+  const { t } = useLanguage();
   const [reset, result] = authApi.useResetPasswordMutation();
   const [validation, setValidation] = useState<string>();
   const { control, handleSubmit, formState } = useForm({
@@ -331,26 +342,26 @@ export function ResetPasswordPage({
   });
   const submit = handleSubmit(async ({ password }) => {
     if (!route.params?.proof) {
-      setValidation('Request a reset code before changing your password.');
+      setValidation(t('Request a reset code before changing your password.'));
       return;
     }
     try {
       await reset({ proof: route.params.proof, password }).unwrap();
       navigation.popToTop();
-      Alert.alert('Password updated', 'Sign in using your new password.');
+      Alert.alert(t('Password updated'), t('Sign in using your new password.'));
     } catch {}
   });
   return (
     <ScreenWrapper keyboard>
       <AppHeader
-        title="Set a new password"
-        subtitle="Use at least eight characters."
+        title={t('Set a new password')}
+        subtitle={t('Use at least eight characters.')}
         onBack={navigation.goBack}
       />
       <FormField
         name="password"
         control={control}
-        label="New password"
+        label={t('New password')}
         icon={Lock}
         password
         autoComplete="new-password"
@@ -358,7 +369,7 @@ export function ResetPasswordPage({
       <FormField
         name="confirmation"
         control={control}
-        label="Confirm password"
+        label={t('Confirm password')}
         icon={Lock}
         password
         autoComplete="new-password"
@@ -367,7 +378,7 @@ export function ResetPasswordPage({
         message={result.error ? errorMessage(result.error) : validation}
       />
       <AppButton
-        title="Save password"
+        title={t('Save password')}
         onPress={submit}
         loading={formState.isSubmitting || result.isLoading}
       />

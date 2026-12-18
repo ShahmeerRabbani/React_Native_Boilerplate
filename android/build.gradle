@@ -12,6 +12,9 @@ buildscript {
         mavenCentral()
     }
     dependencies {
+        if (new groovy.json.JsonSlurper().parse(file("../notifications.json")).android) {
+            classpath("com.google.gms:google-services:4.4.4")
+        }
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
@@ -19,3 +22,10 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Some libraries pin an old compileSdk (react-native-image-picker uses 35) and fail the AAR check.
+subprojects {
+    plugins.withId("com.android.library") {
+        androidComponents.finalizeDsl { it.compileSdk = rootProject.ext.compileSdkVersion }
+    }
+}

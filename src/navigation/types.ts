@@ -21,7 +21,7 @@ export type TabParams = {
   Settings: undefined;
 };
 export type ProtectedParams = {
-  Tabs: undefined;
+  Tabs: { screen: keyof TabParams } | undefined;
   ItemDetail: { id: string };
   EditProfile: undefined;
   Legal: { type: LegalType };

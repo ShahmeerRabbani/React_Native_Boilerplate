@@ -1,6 +1,15 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    // Refresh autolinking when the Firebase setup command changes platform flags.
+    def root = layout.rootDirectory.dir("../")
+    def cli = ["npx", "@react-native-community/cli", "config"]
+    if (System.getProperty("os.name").startsWith("Windows")) cli = ["cmd", "/c"] + cli
+    ex.autolinkLibrariesFromCommand(cli, root.asFile, root.files(
+        "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
+        "react-native.config.js", "notifications.json"
+    ))
+}
 rootProject.name = 'NativeTemplate'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')

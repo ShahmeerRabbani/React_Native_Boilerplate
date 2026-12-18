@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { welcomeConfig } from '../config/welcome';
+import { WelcomePage } from '../pages/welcome/WelcomePage';
+import { useLanguage } from '../i18n';
 import {
   DarkTheme,
   DefaultTheme,
@@ -14,6 +18,7 @@ import { ProtectedNavigator } from './ProtectedNavigator';
 import { VerificationNavigator } from './VerificationNavigator';
 
 type RootParams = {
+  Welcome: undefined;
   Onboarding: undefined;
   Auth: undefined;
   Verification: undefined;
@@ -22,14 +27,17 @@ type RootParams = {
 const Stack = createNativeStackNavigator<RootParams>();
 
 export function RootNavigator() {
+  const [welcome, setWelcome] = useState(welcomeConfig.showWelcomeScreen);
   const phase = useAppSelector(state => state.auth.phase);
   const onboarded = useAppSelector(state => state.app.onboarded);
   const destination = rootDestination(phase, onboarded);
+  const { direction } = useLanguage();
   const { colors, isDark } = useTheme();
   const navigationTheme = isDark ? DarkTheme : DefaultTheme;
   if (destination === 'Splash') return null;
   return (
     <NavigationContainer
+      direction={direction}
       ref={navigationRef}
       theme={{
         ...navigationTheme,
@@ -51,7 +59,11 @@ export function RootNavigator() {
           gestureEnabled: false,
         }}
       >
-        {destination === 'Onboarding' ? (
+        {destination === 'Onboarding' && welcome ? (
+          <Stack.Screen name="Welcome">
+            {() => <WelcomePage onStart={() => setWelcome(false)} />}
+          </Stack.Screen>
+        ) : destination === 'Onboarding' ? (
           <Stack.Screen name="Onboarding" component={OnboardingPage} />
         ) : destination === 'Auth' ? (
           <Stack.Screen name="Auth" component={AuthNavigator} />

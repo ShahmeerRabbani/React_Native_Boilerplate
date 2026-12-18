@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import ImageOff from 'lucide-react-native/icons/image-off';
 import { radius, useTheme } from '../../theme/theme';
@@ -62,6 +68,10 @@ export function Avatar({
 }) {
   const { colors } = useTheme();
   const style = { width: size, height: size, borderRadius: size / 2 };
+  if (avatar && /^(file|content):\/\//.test(avatar))
+    return (
+      <Image accessibilityLabel={name} source={{ uri: avatar }} style={style} />
+    );
   if (avatar && /^[0-2]$/.test(avatar))
     return (
       <AppImage

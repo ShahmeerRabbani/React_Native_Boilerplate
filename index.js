@@ -6,4 +6,7 @@ import { AppRegistry } from 'react-native';
 import App from './src/App';
 import { name as appName } from './app.json';
 
+import { setupBackgroundMessageHandler } from './src/services/NotificationService';
+
+setupBackgroundMessageHandler();
 AppRegistry.registerComponent(appName, () => App);

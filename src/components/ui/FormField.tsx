@@ -4,6 +4,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from 'react-hook-form';
+import { useLanguage } from '../../i18n';
 import { AppInput, type AppInputProps } from './AppInput';
 
 export function FormField<T extends FieldValues>({
@@ -14,6 +15,7 @@ export function FormField<T extends FieldValues>({
   control: Control<T>;
   name: FieldPath<T>;
 }) {
+  const { localize } = useLanguage();
   return (
     <Controller
       control={control}
@@ -25,7 +27,9 @@ export function FormField<T extends FieldValues>({
           ref={field.ref}
           onChangeText={field.onChange}
           onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          error={
+            fieldState.error?.message && localize(fieldState.error.message)
+          }
         />
       )}
     />

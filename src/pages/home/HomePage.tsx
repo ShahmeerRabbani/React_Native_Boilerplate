@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ScreenWrapper } from '../../components/layout/ScreenWrapper';
@@ -20,12 +21,13 @@ export function HomePage({
   onItem: (id: string) => void;
   onExplore: (query?: string) => void;
 }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const open = () => onItem('placeholder');
   return (
     <ScreenWrapper tab>
       <AppText variant="title" accessibilityRole="header">
-        Good morning
+        {t('Good morning')}
       </AppText>
       <SearchBar
         value={query}
@@ -37,7 +39,7 @@ export function HomePage({
         }}
       />
       <Box height={140} round={radius.md} />
-      <SectionTitle title="Categories" />
+      <SectionTitle title={t('Categories')} />
       <View style={styles.grid}>
         {slots.map(slot => (
           <View key={slot} style={styles.category}>
@@ -47,8 +49,8 @@ export function HomePage({
         ))}
       </View>
       <SectionTitle
-        title="Trending"
-        action="View all"
+        title={t('Trending')}
+        action={t('View all')}
         onAction={() => onExplore()}
       />
       <ScrollView
@@ -61,8 +63,8 @@ export function HomePage({
         ))}
       </ScrollView>
       <SectionTitle
-        title="Collections"
-        action="View all"
+        title={t('Collections')}
+        action={t('View all')}
         onAction={() => onExplore()}
       />
       <ScrollView

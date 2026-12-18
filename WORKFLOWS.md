@@ -40,7 +40,7 @@ Set unique Android and iOS identifiers and version numbers. Configure production
 
 ## App routes and smoke tests
 
-- Fresh install opens the three onboarding pages. Swipe or use Back and Next. Skip or Get started saves completion. Relaunch to confirm a guest starts at Login.
+- Fresh install opens Welcome. Check GitHub, Documentation, appearance and language, then select Get started to open the three onboarding pages. Swipe or use Back and Next. Skip or Get started saves completion. Relaunch a release build to confirm a guest starts at Login. Development reloads replay the welcome and onboarding flow.
 - Login with `demo@example.com` and `Demo@123`, or create a fictional account. Registration uses code `123456`, then profile completion and a single success screen. Sign in again to resume pending verification or profile completion.
 - In Forgot password, request a reset code and use `123456` before setting a new password. Verify the old password is rejected. Request a new code after expiry or too many incorrect attempts.
 - On Home, pull to refresh and open a featured item. In Explore, search, change category and scroll or tap Load more. In Activity, filter unread and tap a row to toggle its read status. In Settings, edit your profile, change appearance and notifications, open both legal samples and confirm sign-out.
@@ -69,3 +69,26 @@ Set `mode: 'live'` and supply an HTTPS `baseUrl` for an implementation of this c
 | `/content/onboarding`, `/content/legal/:type` | GET three onboarding records and a legal document. |
 
 Use HTTP status codes with a JSON `message` field for errors. Match the request and response types in `src/services/` and `src/types/models.ts`. Replace bundled sample legal content before release.
+
+## Language, feedback and profile photos
+
+- After installing dependencies, run `cd ios && bundle exec pod install` and rebuild both native apps. Add permissions in `src/services/permissions/permissionService.ts` alongside the corresponding Android manifest entries, iOS Podfile handlers and usage descriptions.
+- Under Profile, switch between English, Español, Français and العربية. Verify right-to-left screen layout, back arrows and onboarding swipes in Arabic, then switch back to English. Check the tab labels and restart to verify persistence. Add matching keys and placeholders to all four dictionaries in `src/translations/` and use `useLanguage().t` inside components.
+- In mock mode, open Personal information. Cancel the gallery picker, select a photo, save and verify the preview and success toast. On physical devices, test camera grant, denial and the blocked path to app settings. Use fictional photos. Camera and gallery files can expire.
+- After changing permission handlers, reinstall pods and rebuild. Test voice permissions on a device with microphone access denied and then granted. Verify iOS speech recognition is requested only after microphone access. Test limited photo access separately from the system picker.
+
+## Firebase Cloud Messaging
+
+The default build links Notifee and excludes the two native Firebase modules. Both platform switches in `notifications.json` start off. Run `npm run firebase:setup` after adding or removing files. This local command rewrites both switches from file presence. Missing files disable that platform. It makes no Firebase requests. The separate `firebase.json` controls SDK defaults. Do not add server keys or user tokens to either file.
+
+1. Register the app identifier for each target in your own Firebase project. Android uses the application ID from `android/app/build.gradle`. Put the matching `google-services.json` in `android/app/` and run `npm run firebase:setup`. Rebuild Android. Gradle watches the platform flags for autolinking changes. The Google Services plugin is conditional.
+2. For iOS, place `GoogleService-Info.plist` in `ios/<AppName>/` and add it to the app target in Xcode, including Copy Bundle Resources. Enable Push Notifications and Background Modes → Remote notifications for the signed target. Configure your APNs authentication key in Firebase. Run `npm run firebase:setup`, then `cd ios && bundle exec pod install` and rebuild. The Podfile selects static frameworks for Firebase.
+3. Before distributing, implement `onToken` in the options passed to `initNotifications` in `src/hooks/useNotifications.ts`. Associate the initial and rotated tokens with the current session on your server. Revoke that association server-side at logout or opt-out, including when a device is offline. The mobile service disables auto-init and attempts device token deletion. No server token API is assumed.
+4. Send a visible notification with a title, body and a string data payload such as `{"screen":"ItemDetail","id":"123"}`. Allowed screens are Home, Explore, Activity, Favorite, Settings and ItemDetail. Item IDs accept 1–128 ASCII letters, digits, underscores or hyphens. Enforce access on your server. The OS presents background messages with a notification payload. Data-only background messages do not create banners.
+5. On physical devices, check permission denial, opt-in, foreground delivery, tapping from background and cold start with a restored authenticated session, token refresh, opt-out and logout. Use a persistent settings API for cold starts. Mock preferences reset when the mock database restarts. Keep notification bodies free of sensitive data.
+
+See [React Native Firebase setup](https://rnfirebase.io/), [messaging](https://rnfirebase.io/messaging/usage) and [Notifee events](https://notifee.app/react-native/docs/events/).
+
+## Documentation site preview
+
+Run `npm run web` in the template repository with Python 3 and the local `origin/gh-pages` ref available. Open [the local homepage](http://127.0.0.1:4173/React_Native_Boilerplate/). The staging script combines the existing Pages documentation and verification file with the updated homepage, feature links and footer from `website/`. Serving a plain archive of the remote branch omits local edits. Restart the preview after edits. This command makes no remote changes.

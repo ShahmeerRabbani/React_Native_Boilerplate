@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -28,6 +29,7 @@ export function ExplorePage({
   onItem: (id: string) => void;
   request?: { query: string };
 }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
@@ -71,8 +73,8 @@ export function ExplorePage({
         {!!history.length && (
           <>
             <SectionTitle
-              title="History"
-              action="Delete all"
+              title={t('History')}
+              action={t('Delete all')}
               onAction={() => setHistory([])}
             />
             <View style={styles.history}>
@@ -89,21 +91,31 @@ export function ExplorePage({
             </View>
           </>
         )}
-        <SectionTitle title="Suggestions" />
+        <SectionTitle title={t('Suggestions')} />
         <View style={styles.wrap}>
           <Card width="48%" onPress={open} />
           <Card width="48%" onPress={open} />
         </View>
-        <SectionTitle title="Bought before" />
+        <SectionTitle title={t('Bought before')} />
         <Row onPress={open} />
       </ScreenWrapper>
     );
   return (
     <ScreenWrapper tab>
       {bar}
-      <Options values={filters} selected={filter} onChange={setFilter} />
-      <SectionTitle title={`Results for “${query}”`} />
-      <Options values={layouts} selected={layout} onChange={setLayout} />
+      <Options
+        format={t}
+        values={filters}
+        selected={filter}
+        onChange={setFilter}
+      />
+      <SectionTitle title={`${t('Results for')} “${query}”`} />
+      <Options
+        format={t}
+        values={layouts}
+        selected={layout}
+        onChange={setLayout}
+      />
       {layout === 'List' ? (
         slots.map(slot => <Row key={slot} onPress={open} />)
       ) : (
@@ -120,17 +132,18 @@ export function ExplorePage({
 export function ItemDetailPage({
   navigation,
 }: NativeStackScreenProps<ProtectedParams, 'ItemDetail'>) {
+  const { t } = useLanguage();
   return (
     <ScreenWrapper>
-      <AppHeader title="Item details" onBack={navigation.goBack} />
+      <AppHeader title={t('Item details')} onBack={navigation.goBack} />
       <Box height={260} round={radius.lg} />
       <Line width="65%" height={18} />
       <Line width="35%" />
-      <AppText variant="section">Description</AppText>
+      <AppText variant="section">{t('Description')}</AppText>
       <Line />
       <Line />
       <Line width="70%" />
-      <AppButton title="Add to order" onPress={navigation.goBack} />
+      <AppButton title={t('Add to order')} onPress={navigation.goBack} />
     </ScreenWrapper>
   );
 }

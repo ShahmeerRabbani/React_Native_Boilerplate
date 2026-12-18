@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { useEffect, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert } from 'react-native';
@@ -29,6 +30,7 @@ function OtpForm({
   onResend: (challenge: Challenge) => void;
   onBack: () => void;
 }) {
+  const { t } = useLanguage();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
@@ -67,34 +69,43 @@ function OtpForm({
     <ScreenWrapper keyboard>
       <AppHeader
         title={
-          purpose === 'register' ? 'Verify your email' : 'Check your email'
+          purpose === 'register'
+            ? t('Verify your email')
+            : t('Check your email')
         }
         subtitle={
           purpose === 'register'
-            ? 'Enter your registration code.'
-            : 'If an account exists, a reset code was sent.'
+            ? t('Enter your registration code.')
+            : t('If an account exists, a reset code was sent.')
         }
         onBack={onBack}
       />
       {apiConfig.mode === 'mock' && (
-        <AppText tone="muted">Demo code: {demoOtp}</AppText>
+        <AppText tone="muted">
+          {t('Demo code')}: {demoOtp}
+        </AppText>
       )}
       <OTPInput value={code} onChange={setCode} onSubmit={submit} />
       <InlineFeedback
         message={
           error ||
-          (expired ? 'This code expired. Request a new code.' : undefined)
+          (expired ? t('This code expired. Request a new code.') : undefined)
         }
       />
       <AppButton
-        title="Verify code"
+        title={t('Verify code')}
         onPress={submit}
         loading={submitting}
         disabled={expired || code.length !== 6 || resendResult.isLoading}
       />
       <AppButton
         title={
-          remaining ? 'Resend available in ' + remaining + 's' : 'Resend code'
+          remaining
+            ? t('Resend available in {seconds}s').replace(
+                '{seconds}',
+                String(remaining),
+              )
+            : t('Resend code')
         }
         onPress={resendCode}
         variant="quiet"
@@ -129,18 +140,19 @@ export function ResetOtpPage({
 }
 
 export function RegistrationOtpPage() {
+  const { t } = useLanguage();
   const challenge = useAppSelector(state => state.auth.challenge);
   const dispatch = useAppDispatch();
   const [verify] = authApi.useVerifyRegistrationMutation();
   const [logout] = authApi.useLogoutMutation();
   function leave() {
     Alert.alert(
-      'Return to sign in?',
-      'Sign in again to resume email verification.',
+      t('Return to sign in?'),
+      t('Sign in again to resume email verification.'),
       [
-        { text: 'Stay', style: 'cancel' },
+        { text: t('Stay'), style: 'cancel' },
         {
-          text: 'Sign out',
+          text: t('Sign out'),
           style: 'destructive',
           onPress: () => {
             logout();
@@ -152,8 +164,8 @@ export function RegistrationOtpPage() {
   if (!challenge)
     return (
       <ScreenWrapper>
-        <AppHeader title="Verification unavailable" />
-        <AppButton title="Return to sign in" onPress={leave} />
+        <AppHeader title={t('Verification unavailable')} />
+        <AppButton title={t('Return to sign in')} onPress={leave} />
       </ScreenWrapper>
     );
   return (

@@ -1,3 +1,5 @@
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import { useLanguage } from '../../i18n';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -20,6 +22,8 @@ export function SettingsRow({
   tone?: 'default' | 'danger';
   last?: boolean;
 }) {
+  const { direction } = useLanguage();
+  const DirectionIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
   const { colors } = useTheme();
   const tint = tone === 'danger' ? colors.danger : colors.text;
   return (
@@ -36,7 +40,8 @@ export function SettingsRow({
     >
       <Icon size={20} color={tint} />
       <AppText style={[styles.label, { color: tint }]}>{label}</AppText>
-      {trailing ?? (onPress && <ChevronRight size={18} color={colors.muted} />)}
+      {trailing ??
+        (onPress && <DirectionIcon size={18} color={colors.muted} />)}
     </Pressable>
   );
 }
