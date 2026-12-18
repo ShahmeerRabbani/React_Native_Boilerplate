@@ -50,7 +50,8 @@ for (const file of files) {
   } else if (
     file.endsWith('.js') &&
     data.includes('@site/docs/04-guides/07-components.md') &&
-    data.includes('function a(e){')
+    data.includes('c={},o=[') &&
+    data.includes('function h(e={})')
   ) {
     write(file, guide.renderModule(data.toString()));
     updatedComponents = true;
