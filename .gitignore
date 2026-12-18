@@ -81,3 +81,4 @@ yarn-error.log
 # Per-app Firebase configuration
 google-services.json
 GoogleService-Info.plist
+config.bat
