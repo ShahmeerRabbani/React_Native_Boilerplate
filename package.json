@@ -14,7 +14,7 @@
     "ios": "node scripts/security-scan.cjs && react-native run-ios",
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint . --ext .js,.cjs,.ts,.tsx --max-warnings=0",
-    "start": "node scripts/security-scan.cjs && react-native start",
+    "start": "node init && node scripts/security-scan.cjs && react-native start",
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "security:scan": "node scripts/security-scan.cjs",
